@@ -24,7 +24,8 @@
   "homepage": "https://github.com/rajrin/URIDemo#readme",
   "dependencies": {
     "body-parser": "^1.19.0",
+    "dotenv": "^18.0.10",
     "express": "^4.17.1",
-    "mongoose": "^5.7.3"
+    "mongoose": "^9.13.6"
   }
 }

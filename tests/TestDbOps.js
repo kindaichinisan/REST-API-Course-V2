@@ -7,54 +7,43 @@
 
 
 // Setup the DB_URI
-process.env.DB_URI = require("../db/clouddb").DB_URI
+process.env.DB_URI = require('../db/clouddb').DB_URI
 
-//Test#1  Insert the Vacation data
 var db = require('../db/vacations')
 var data = require('../data/vacations')
+var mongoose = require('../db/settings').mongoose
 
+function callDb(operation, ...args) {
+    return new Promise((resolve, reject) => {
+        operation(...args, (err, result) => {
+            if (err) reject(err)
+            else resolve(result)
+        })
+    })
+}
 
-// Save a single row
-db.save(data.SingleRow,function(err, saved){
-    if(err){
-        console.log("Failed single row save")
-        //console.log(err)
-        //process.exit(1)
-    } else {
-        console.log("Success - Save single row - %s",saved.name)
+async function runTests() {
+    try {
+        var saved = await callDb(db.save, data.SingleRow)
+        console.log('Success - Save single row - %s', saved.name)
+
+        var docs = await callDb(db.saveMany, data.MultipleRows)
+        console.log('Success - Multiple rows inserted - %d', docs.length)
+
+        var selectCriteria = {validTill: {$gt: new Date()}}
+        var selected = await callDb(db.select, selectCriteria)
+        console.log('Successfully selected %d documents for %s', selected.length, JSON.stringify(selectCriteria))
+
+        var updateCriteria = {name: 'BAHAMAS1000'}
+        var update = {description: 'UPDATED Desc for TESTING'}
+        await callDb(db.update, updateCriteria, update)
+        console.log('Successfully updated with criteria %s', JSON.stringify(updateCriteria))
+    } catch (err) {
+        console.log('Database test failed:', err)
+        process.exitCode = 1
+    } finally {
+        await mongoose.disconnect()
     }
-});
+}
 
-// Save multiple rows
-db.saveMany(data.MultipleRows,function(err, docs){
-    if(err){
-        console.log("Failed multiple row insert")
-        //console.log(err)
-        //process.exit(1)
-    } else {
-        console.log("Success - Multiple rows inserted - %d",docs.length)
-    }
-});
-
-// Select vacations with some criteria
-var selectCriteria = {validTill : {$gt : new Date()}}
-db.select(selectCriteria, function(err, data){
-    if(err){
-        console.log("Failed to get vacations : %s",criteria)
-        console.log(err)
-    } else {
-        console.log("Successfully selected %d documents for %s", data.length, JSON.stringify(selectCriteria))
-    }
-});
-
-// Update the vacations
-var updateCriteria = {name:'BAHAMAS1000'}
-var doc = {description:'UPDATED Desc for TESTING'}
-db.update(updateCriteria,doc,function(err, doc){
-    if(err){
-        console.log("Failed to get update")
-        console.log(err)
-    } else {
-        console.log("Successfully updated with criteria %s", updateCriteria)
-    }
-})
+runTests()
