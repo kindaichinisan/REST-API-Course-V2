@@ -22,6 +22,7 @@ module.exports = function(router){
         //1. Setup query riteria for the active pacakages
         var criteria = {validTill : {$gte : new Date()}}
 
+        console.log("criteria = %s", criteria)
         //2. execute the query
         db.select(criteria, function(err,docs){
            
@@ -50,8 +51,10 @@ module.exports = function(router){
         db.save(doc, function(err,saved){
             if(err){
                 // The returned error need to be defined better - in this example it is being left as is
+                console.log("err = %s",err)
                 res.status(400).send(err)
             } else {
+                console.log("saved = %s", saved)
                 res.send(saved)
             }
         });
