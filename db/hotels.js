@@ -7,9 +7,9 @@ var settings = require('../db/settings')
 
 // CREATE multiple vacation packages
 exports.saveMany = function (rows, callback) {
-    model.Hotels.insertMany(rows, function (err, docs) {
-        callback(err, docs)
-    })
+    model.Hotels.insertMany(rows)
+        .then(docs => callback(null, docs))
+        .catch(err => callback(err))
 
 }
 
