@@ -7,9 +7,9 @@ var settings = require('../db/settings')
 
 // CREATE multiple vacation packages
 exports.saveMany = function (rows, callback) {
-    model.Hotels.insertMany(rows, function (err, docs) {
-        callback(err, docs)
-    })
+    model.Hotels.insertMany(rows)
+        .then(docs => callback(null, docs))
+        .catch(err => callback(err))
 
 }
 
@@ -20,7 +20,8 @@ exports.saveMany = function (rows, callback) {
 //    fields: {/** Projection **/}
 // }
 exports.select = function (criteria,options, callback) {
-    model.Hotels.find(criteria, function (err, data) {
-        callback(err, data)
-    }).select(options.fields)
+    model.Hotels.find(criteria)
+        .select(options.fields)
+        .then(data => callback(null, data))
+        .catch(err => callback(err))
 }
