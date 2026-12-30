@@ -30,7 +30,11 @@ exports.select = function (criteria,options, callback) {
         if(options.pagination.offset !== undefined)  off = parseInt(options.pagination.offset)
     }
 
-    model.Hotels.find(criteria, function (err, data) {
-        callback(err, data)
-    }).select(options.fields).limit(lim).skip(off)
+    model.Hotels.find(criteria)
+        .select(options.fields)
+        .limit(lim)
+        .skip(off)
+        .exec()
+        .then(data => callback(null, data))
+        .catch(err => callback(err))
 }
